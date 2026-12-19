@@ -1,0 +1,39 @@
+# ==========================================================
+# Sensitive Signing Keystores & Credentials (NEVER COMMIT!)
+# ==========================================================
+signing/
+keystore.properties
+keystore-credentials.txt
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.secret
+
+# ==========================================================
+# Local Environment & Build Artifacts
+# ==========================================================
+local.properties
+.gradle/
+build/
+app/build/
+release/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ==========================================================
+# Android Studio / IntelliJ / OS Junk
+# ==========================================================
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+.DS_Store
+Thumbs.db
+desktop.ini

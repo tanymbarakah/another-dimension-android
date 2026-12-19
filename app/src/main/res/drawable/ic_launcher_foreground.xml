@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Cosmic Portal Ring -->
+    <path
+        android:pathData="M54,22 A32,32 0 1,0 54,86 A32,32 0 1,0 54,22 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#22D3EE"
+        android:fillColor="#00000000" />
+
+    <!-- Inner Orbit Glow -->
+    <path
+        android:pathData="M54,29 A25,25 0 1,0 54,79 A25,25 0 1,0 54,29 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#A855F7"
+        android:fillColor="#1422D3EE" />
+
+    <!-- Futuristic Infinity Emblem -->
+    <path
+        android:pathData="M34,54 C34,47.4 39.2,43 44.8,43 C51.2,43 54,51.2 58.6,57.4 C61.2,61 64,65 69.2,65 C74.8,65 78,60.2 78,54 C78,47.8 74.8,43 69.2,43 C64,43 61.2,47 58.6,50.6 C54,56.8 51.2,65 44.8,65 C39.2,65 34,60.6 34,54 Z"
+        android:strokeWidth="3.6"
+        android:strokeColor="#EAF1FB"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+
+    <!-- Center Quantum Core Dot -->
+    <path
+        android:pathData="M54,51 A3,3 0 1,0 54,57 A3,3 0 1,0 54,51 Z"
+        android:fillColor="#22D3EE" />
+</vector>

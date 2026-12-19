@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Another Dimension</string>
+    <string name="splash_tagline">PERSONAL UNIVERSE • STORIES</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_blog">Blog</string>
+    <string name="nav_about">About</string>
+    <string name="nav_contact">Contact</string>
+    <string name="nav_share">Share</string>
+    <string name="offline_title">Signal Lost in Another Dimension</string>
+    <string name="offline_desc">Please check your internet connection and tap retry to reconnect to anotherdimension.zya.me.</string>
+    <string name="retry_btn">Retry Connection</string>
+    <string name="press_back_exit">Press back again to exit Another Dimension</string>
+    <string name="share_chooser_title">Share Story</string>
+</resources>

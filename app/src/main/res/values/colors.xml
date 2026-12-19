@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ad_void_bg">#050814</color>
+    <color name="ad_nav_bg">#080D1F</color>
+    <color name="ad_surface">#0C1428</color>
+    <color name="ad_border">#2694A3B8</color>
+    <color name="ad_cyan">#22D3EE</color>
+    <color name="ad_violet">#A855F7</color>
+    <color name="ad_text">#EAF1FB</color>
+    <color name="ad_text_soft">#B6C4DC</color>
+    <color name="ad_text_muted">#7F91B0</color>
+</resources>
