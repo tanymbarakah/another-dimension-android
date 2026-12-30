@@ -12,4 +12,16 @@
     <string name="retry_btn">Retry Connection</string>
     <string name="press_back_exit">Press back again to exit Another Dimension</string>
     <string name="share_chooser_title">Share Story</string>
+    <string name="update_checking">আপডেট চেক করা হচ্ছে…</string>
+    <string name="update_up_to_date">আপনার অ্যাপটি সর্বশেষ ভার্সনে আছে (v%1$s)</string>
+    <string name="update_check_failed">আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</string>
+    <string name="update_available_title">নতুন আপডেট পাওয়া গেছে (v%1$s)</string>
+    <string name="update_download_now">ডাউনলোড ও আপডেট করুন</string>
+    <string name="update_later">পরে করবো</string>
+    <string name="update_downloading_title">আপডেট ডাউনলোড হচ্ছে…</string>
+    <string name="update_downloading">Another Dimension v%1$s ডাউনলোড হচ্ছে (%2$d%%)…</string>
+    <string name="update_browser_fallback">সরাসরি ডাউনলোড করতে ব্রাউজার খোলা হচ্ছে…</string>
+    <string name="update_permission_title">ইনস্টল পারমিশন প্রয়োজন</string>
+    <string name="update_permission_msg">নতুন আপডেটটি ইনস্টল করতে সেটিংস থেকে “Allow from this source” চালু করুন, এরপর ফিরে এলেই ইনস্টল শুরু হবে।</string>
+    <string name="update_open_settings">সেটিংস খুলুন</string>
 </resources>

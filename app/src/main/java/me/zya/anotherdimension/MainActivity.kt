@@ -10,6 +10,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -23,6 +25,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -62,10 +65,38 @@ class MainActivity : AppCompatActivity() {
     private var splashDismissed = false
     private var lastBackPressedMs = 0L
     private var lastLoadedUrl = URL_HOME
+    private lateinit var appUpdater: AppUpdater
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    private val filePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        val callback = filePathCallback
+        filePathCallback = null
+        if (callback != null) {
+            callback.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        }
+    }
+
+    private inner class AndroidAppBridge {
+        @JavascriptInterface
+        fun checkForUpdate() {
+            runOnUiThread {
+                appUpdater.checkForUpdates(userInitiated = true)
+            }
+        }
+
+        @JavascriptInterface
+        fun getAppVersion(): String {
+            return appUpdater.getCurrentVersionName()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        appUpdater = AppUpdater(this)
 
         configureSystemBars()
         bindViews()
@@ -75,6 +106,18 @@ class MainActivity : AppCompatActivity() {
 
         val initialUrl = intent?.data?.toString()?.takeIf { isInternalUrl(it) } ?: URL_HOME
         loadUrlSafely(initialUrl)
+
+        // Automatically check GitHub Releases for newer app updates shortly after launch
+        webView.postDelayed({
+            if (isOnline()) {
+                appUpdater.checkForUpdates(userInitiated = false)
+            }
+        }, 2200L)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdater.resumePendingInstallIfPermitted()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -150,10 +193,13 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView.setBackgroundColor(ContextCompat.getColor(this, R.color.ad_void_bg))
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(webView, true)
+
+        val appVer = appUpdater.getCurrentVersionName()
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -170,8 +216,10 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             cacheMode = if (isOnline()) WebSettings.LOAD_DEFAULT else WebSettings.LOAD_CACHE_ELSE_NETWORK
-            userAgentString = "$userAgentString AnotherDimensionApp/1.0"
+            userAgentString = "$userAgentString AnotherDimensionApp/$appVer"
         }
+
+        webView.addJavascriptInterface(AndroidAppBridge(), "AndroidApp")
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
@@ -183,6 +231,23 @@ class MainActivity : AppCompatActivity() {
                     if (newProgress >= 90) {
                         dismissSplash()
                     }
+                }
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+                return try {
+                    val mime = fileChooserParams?.acceptTypes?.firstOrNull { it.isNotBlank() } ?: "image/*"
+                    filePickerLauncher.launch(mime)
+                    true
+                } catch (_: Exception) {
+                    filePathCallback = null
+                    false
                 }
             }
         }
@@ -216,6 +281,7 @@ class MainActivity : AppCompatActivity() {
                 if (!url.isNullOrBlank() && isInternalUrl(url)) {
                     lastLoadedUrl = url
                     highlightTabForUrl(url)
+                    injectAppEnhancements(view)
                 }
                 dismissSplash()
             }
@@ -352,7 +418,43 @@ class MainActivity : AppCompatActivity() {
             .start()
     }
 
+    private fun injectAppEnhancements(view: WebView?) {
+        val ver = appUpdater.getCurrentVersionName()
+        val js = """
+            (function(){
+              try {
+                document.documentElement.classList.add('dim-in-app');
+                var fm = document.querySelectorAll('.dim-footer-meta, .ad-footer-meta, .dim-app-download-cta, .ad-app-download-cta');
+                for (var i = 0; i < fm.length; i++) { fm[i].style.display = 'none'; }
+                var navList = document.querySelector('#dim-primary-nav .dim-nav-list, #ad-primary-nav .ad-nav-list');
+                if (navList && !document.getElementById('dim-app-check-update-li')) {
+                  var li = document.createElement('li');
+                  li.id = 'dim-app-check-update-li';
+                  li.className = 'menu-item';
+                  var a = document.createElement('a');
+                  a.href = '#check-update';
+                  a.textContent = 'Check for Update (v$ver)';
+                  a.addEventListener('click', function(ev){
+                    ev.preventDefault();
+                    var nav = document.getElementById('dim-primary-nav') || document.getElementById('ad-primary-nav');
+                    if (nav) nav.classList.remove('is-open');
+                    if (window.AndroidApp && window.AndroidApp.checkForUpdate) {
+                      window.AndroidApp.checkForUpdate();
+                    }
+                  });
+                  li.appendChild(a);
+                  navList.appendChild(li);
+                }
+              } catch(e){}
+            })();
+        """.trimIndent()
+        view?.evaluateJavascript(js, null)
+    }
+
     override fun onDestroy() {
+        appUpdater.shutdown()
+        filePathCallback?.onReceiveValue(null)
+        filePathCallback = null
         webView.stopLoading()
         webView.destroy()
         super.onDestroy()

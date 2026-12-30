@@ -9,6 +9,7 @@ Official lightweight **Kotlin** Android application for **[ANOTHER DIMENSION](ht
 - **Native Bottom Navigation:** `Home` → `Blog` → `About` → `Contact` → `Share` (native Android Share Sheet for any story).
 - **Persistent Reader Experience:** Full `localStorage` and cookie support preserving the site's Void/Nebula/Daylight visual modes, Bengali Reader HUD settings, scroll-resume position, and Saved Stories Vault.
 - **Smart Navigation & Offline Mode:** Pull-to-refresh, external links opened cleanly in native apps/browser, double-tap back to exit, and a futuristic offline retry view.
+- **Automatic GitHub Releases Updater (`v1.1.0+`):** Checks `github.com/tanymbarakah/another-dimension-android` on startup and prompts readers to download & install whenever a newer release is published (plus a *Check for Update* option inside the dropdown menu — zero extra navbar clutter).
 
 ## Download
 Grab the latest verified signed APK from the **[Releases](../../releases)** tab.
